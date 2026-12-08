@@ -1,0 +1,74 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.applicant-dashboard {
+  padding: 50px;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  overflow-wrap: break-word;
+}
+
+.application-container {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.application-card {
+  width: 250px;
+  max-width: 100%;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  overflow-wrap: break-word;
+}
+
+.status {
+  margin-left: 8px;
+  color: #2563eb;
+  font-weight: bold;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .applicant-dashboard {
+    padding: 20px 12px;
+  }
+
+  .profile-card {
+    width: 100%;
+    margin: 20px auto;
+    padding: 20px 15px;
+  }
+
+  .application-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .application-card {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .status {
+    margin-left: 4px;
+  }
+}

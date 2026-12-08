@@ -1,0 +1,26 @@
+.job-details {
+  width: 70%;
+  margin: 50px auto;
+  padding: 35px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.job-details h1 {
+  color: #2563eb;
+}
+
+.job-details h3 {
+  margin-top: 25px;
+}
+
+.apply-btn {
+  margin-top: 25px;
+  padding: 12px 30px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}

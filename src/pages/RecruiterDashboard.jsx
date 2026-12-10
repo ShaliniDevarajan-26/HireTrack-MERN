@@ -24,11 +24,29 @@ function RecruiterDashboard() {
     skills: ""
   });
 
+  // Generate correct resume URL
+  const getResumeUrl = (resume) => {
+    if (!resume) return "";
+
+    if (resume.startsWith("http")) {
+      return resume;
+    }
+
+    const backendUrl = (
+      API.defaults.baseURL || "http://localhost:5000/api"
+    ).replace(/\/api\/?$/, "");
+
+    return `${backendUrl}${resume.startsWith("/") ? resume : `/${resume}`}`;
+  };
+
+  // Fetch jobs
   const fetchJobs = async () => {
     try {
       setLoading(true);
+
       const response = await API.get("/jobs");
       const data = response.data;
+
       setJobs(Array.isArray(data) ? data : data.jobs || []);
     } catch (error) {
       setMessage("Unable to load jobs. Please login and try again.");
@@ -41,6 +59,7 @@ function RecruiterDashboard() {
     fetchJobs();
   }, []);
 
+  // Handle form changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -48,6 +67,7 @@ function RecruiterDashboard() {
     });
   };
 
+  // Post new job
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -136,6 +156,7 @@ function RecruiterDashboard() {
 
   return (
     <div className="recruiter-dashboard">
+
       <h1>Recruiter Dashboard</h1>
 
       <button
@@ -149,6 +170,7 @@ function RecruiterDashboard() {
 
       {showForm && (
         <form onSubmit={handleSubmit} className="job-post-form">
+
           <h2>Post a New Job</h2>
 
           <input
@@ -209,10 +231,12 @@ function RecruiterDashboard() {
           />
 
           <button type="submit">Submit Job</button>
+
         </form>
       )}
 
       <div className="dashboard-cards">
+
         <div className="dashboard-card">
           <h2>{jobs.length}</h2>
           <p>Total Jobs Posted</p>
@@ -227,6 +251,7 @@ function RecruiterDashboard() {
           <h2>{totalApplicants}</h2>
           <p>Applicants Loaded</p>
         </div>
+
       </div>
 
       <h2>Recent Jobs</h2>
@@ -237,9 +262,12 @@ function RecruiterDashboard() {
         <p>No jobs posted yet. Click Post New Job to begin.</p>
       ) : (
         <div className="posted-jobs">
+
           {jobs.map((job) => (
             <div className="posted-card" key={job._id}>
+
               <h3>{job.title}</h3>
+
               <p>Company: {job.company}</p>
               <p>Location: {job.location}</p>
               <p>Salary: {job.salary || "Not specified"}</p>
@@ -251,13 +279,16 @@ function RecruiterDashboard() {
               >
                 View Applicants
               </button>
+
             </div>
           ))}
+
         </div>
       )}
 
       {selectedJob && (
         <div className="applicants-section">
+
           <h2>Applicants – {selectedJob.title}</h2>
 
           <button
@@ -278,11 +309,17 @@ function RecruiterDashboard() {
             <p>No applicants have applied for this job yet.</p>
           ) : (
             <div className="posted-jobs">
+
               {applicants.map((app) => (
                 <div className="posted-card" key={app._id}>
-                  <h3>{app.applicant?.name || "Applicant"}</h3>
 
-                  <p>Email: {app.applicant?.email || "N/A"}</p>
+                  <h3>
+                    {app.applicant?.name || "Applicant"}
+                  </h3>
+
+                  <p>
+                    Email: {app.applicant?.email || "N/A"}
+                  </p>
 
                   <p>
                     Applied Date:{" "}
@@ -294,7 +331,7 @@ function RecruiterDashboard() {
                   {app.resume && (
                     <p>
                       <a
-                        href={`http://localhost:5000${app.resume}`}
+                        href={getResumeUrl(app.resume)}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -317,12 +354,16 @@ function RecruiterDashboard() {
                     <option value="Rejected">Rejected</option>
                     <option value="Selected">Selected</option>
                   </select>
+
                 </div>
               ))}
+
             </div>
           )}
+
         </div>
       )}
+
     </div>
   );
 }

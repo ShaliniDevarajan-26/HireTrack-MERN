@@ -8,19 +8,36 @@ function ApplicantDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Generate correct resume URL
+  // Correct resume URL for deployed website
   const getResumeUrl = (resume) => {
     if (!resume) return "";
-
-    if (resume.startsWith("http")) {
-      return resume;
-    }
 
     const backendUrl = (
       API.defaults.baseURL || "http://localhost:5000/api"
     ).replace(/\/api\/?$/, "");
 
-    return `${backendUrl}${resume.startsWith("/") ? resume : `/${resume}`}`;
+    let resumePath = resume;
+
+    try {
+      const parsedUrl = new URL(resume);
+
+      if (
+        parsedUrl.hostname === "localhost" ||
+        parsedUrl.hostname === "127.0.0.1"
+      ) {
+        resumePath = parsedUrl.pathname;
+      } else {
+        return resume;
+      }
+    } catch (error) {
+      // Resume is already a relative path
+    }
+
+    if (!resumePath.startsWith("/")) {
+      resumePath = `/${resumePath}`;
+    }
+
+    return `${backendUrl}${resumePath}`;
   };
 
   useEffect(() => {

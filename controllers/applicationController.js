@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 const Job = require("../models/Job");
 const Application = require("../models/Application");
@@ -31,9 +32,7 @@ const applyForJob = async (req, res) => {
     const application = await Application.create({
       job: jobId,
       applicant: req.user.id,
-      resume: req.file
-        ? `/uploads/resumes/${req.file.filename}`
-        : "",
+      resume: req.file ? req.file.path : "",
       coverLetter,
     });
 

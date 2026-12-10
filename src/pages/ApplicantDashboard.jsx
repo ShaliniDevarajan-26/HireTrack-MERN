@@ -8,6 +8,21 @@ function ApplicantDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Generate correct resume URL
+  const getResumeUrl = (resume) => {
+    if (!resume) return "";
+
+    if (resume.startsWith("http")) {
+      return resume;
+    }
+
+    const backendUrl = (
+      API.defaults.baseURL || "http://localhost:5000/api"
+    ).replace(/\/api\/?$/, "");
+
+    return `${backendUrl}${resume.startsWith("/") ? resume : `/${resume}`}`;
+  };
+
   useEffect(() => {
     fetchApplications();
   }, []);
@@ -79,7 +94,10 @@ function ApplicantDashboard() {
               className="application-card"
               key={app._id}
             >
-              <h3>{app.job?.title || "Job Title Unavailable"}</h3>
+
+              <h3>
+                {app.job?.title || "Job Title Unavailable"}
+              </h3>
 
               <p>
                 🏢 {app.job?.company || "Company Not Available"}
@@ -106,9 +124,9 @@ function ApplicantDashboard() {
 
               {app.resume && (
                 <a
-                  href={`http://localhost:5000${app.resume}`}
+                  href={getResumeUrl(app.resume)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   View Resume
                 </a>

@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -18,13 +19,18 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: true,
+      required: false,
     },
 
     role: {
       type: String,
       enum: ["applicant", "recruiter"],
       default: "applicant",
+    },
+
+    googleId: {
+      type: String,
+      default: null,
     },
   },
   {

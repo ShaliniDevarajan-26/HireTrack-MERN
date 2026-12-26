@@ -1,0 +1,45 @@
+.recruiter-dashboard {
+  padding: 50px;
+  text-align: center;
+}
+
+.post-btn {
+  padding: 12px 25px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+
+.dashboard-cards {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 40px 0;
+}
+
+
+.dashboard-card {
+  width: 220px;
+  padding: 25px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+
+.posted-jobs {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+}
+
+
+.posted-card {
+  width: 250px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}

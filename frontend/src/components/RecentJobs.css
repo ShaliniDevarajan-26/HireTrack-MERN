@@ -1,0 +1,74 @@
+.recent-jobs {
+  padding: 60px 50px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.recent-jobs h2 {
+  font-size: 34px;
+  color: #2563eb;
+  margin-bottom: 35px;
+}
+
+.recent-job-container {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.recent-job-card {
+  width: 300px;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  text-align: left;
+  transition: 0.3s;
+}
+
+.recent-job-card:hover {
+  transform: translateY(-8px);
+}
+
+.recent-job-card h3 {
+  color: #2563eb;
+  margin-bottom: 15px;
+}
+
+.recent-job-card p {
+  margin: 10px 0;
+  color: #555;
+}
+
+.recent-job-card svg {
+  color: #2563eb;
+  margin-right: 8px;
+}
+
+.recent-job-card button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.recent-job-card button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .recent-jobs {
+    padding: 40px 20px;
+  }
+
+  .recent-job-card {
+    width: 100%;
+    max-width: 350px;
+  }
+}

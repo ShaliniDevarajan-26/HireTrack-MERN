@@ -1,13 +1,19 @@
+
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID
+);
 
 // REGISTER
 const registerUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // Check existing user
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -16,10 +22,8 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const user = await User.create({
       name,
       email,
@@ -49,7 +53,6 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Find user
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -58,7 +61,6 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Check password
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
@@ -67,7 +69,6 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Create token
     const token = jwt.sign(
       {
         id: user._id,
@@ -87,16 +88,87 @@ const loginUser = async (req, res) => {
         role: user.role,
       },
     });
- } catch (error) {
-  console.log("LOGIN ERROR:", error);
-  res.status(500).json({
-    message: "Login failed",
-    error: error.message,
-  });
-}
+  } catch (error) {
+    console.log("LOGIN ERROR:", error);
+
+    res.status(500).json({
+      message: "Login failed",
+      error: error.message,
+    });
+  }
+};
+
+// GOOGLE LOGIN
+const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({
+        message: "Google credential missing",
+      });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload.email || !payload.email_verified) {
+      return res.status(401).json({
+        message: "Google email is not verified",
+      });
+    }
+
+    let user = await User.findOne({
+      email: payload.email,
+    });
+
+    if (!user) {
+      const randomPassword = crypto.randomBytes(32).toString("hex");
+      const hashedPassword = await bcrypt.hash(randomPassword, 10);
+
+      user = await User.create({
+        name: payload.name || "Google User",
+        email: payload.email,
+        password: hashedPassword,
+        role: "applicant",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    res.json({
+      message: "Google login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.log("GOOGLE LOGIN ERROR:", error);
+
+    res.status(500).json({
+      message: "Google login failed",
+      error: error.message,
+    });
+  }
 };
 
 module.exports = {
   registerUser,
   loginUser,
+  googleLogin,
 };

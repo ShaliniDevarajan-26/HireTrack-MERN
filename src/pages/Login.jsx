@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaUser, FaLock } from "react-icons/fa";
+import { GoogleLogin } from "@react-oauth/google";
 import API from "../services/api";
 import "./Login.css";
 
@@ -52,7 +53,37 @@ function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Server connection failed. Please try again."
+          "Server connection failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await API.post("/auth/google", {
+        credential: credentialResponse.credential,
+      });
+
+      const data = response.data;
+
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user));
+      }
+
+      navigate("/home");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Google login failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -137,20 +168,20 @@ function Login() {
           <span></span>
         </div>
 
-        <button
-          type="button"
-          className="google-btn"
-          onClick={() =>
-            alert("Google Sign-In will be connected later.")
-          }
-        >
-          <img
-            src="https://www.svgrepo.com/show/475656/google-color.svg"
-            alt="Google"
-            className="google-icon"
+        <div className="google-btn">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => {
+              setError("Google Sign-In failed. Please try again.");
+            }}
           />
-          Sign in with Google
-        </button>
+        </div>
+
+        {loading && (
+          <p className="login-subtitle">
+            Please wait...
+          </p>
+        )}
 
         <p className="signup-text">
           Don't have an account?{" "}

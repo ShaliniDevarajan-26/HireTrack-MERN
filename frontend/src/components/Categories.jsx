@@ -1,4 +1,9 @@
+
+import { useNavigate } from "react-router-dom";
+
 function Categories() {
+  const navigate = useNavigate();
+
   const categories = [
     "Software Development",
     "UI/UX Design",
@@ -8,13 +13,22 @@ function Categories() {
     "Cyber Security",
   ];
 
+  const handleCategoryClick = (category) => {
+    navigate(`/jobs?category=${encodeURIComponent(category)}`);
+  };
+
   return (
     <section className="categories">
       <h2>Browse By Category</h2>
 
       <div className="category-container">
-        {categories.map((category, index) => (
-          <div className="category-card" key={index}>
+        {categories.map((category) => (
+          <div
+            className="category-card"
+            key={category}
+            onClick={() => handleCategoryClick(category)}
+            style={{ cursor: "pointer" }}
+          >
             <h3>{category}</h3>
           </div>
         ))}

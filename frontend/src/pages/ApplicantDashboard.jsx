@@ -23,7 +23,7 @@ function ApplicantDashboard() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to load applications."
+          "Unable to load applications."
       );
     } finally {
       setLoading(false);
@@ -31,7 +31,9 @@ function ApplicantDashboard() {
   };
 
   const getStatusClass = (status) => {
-    return status.toLowerCase().replace(/\s+/g, "-");
+    return (status || "Applied")
+      .toLowerCase()
+      .replace(/\s+/g, "-");
   };
 
   const formatDate = (date) => {
@@ -44,9 +46,29 @@ function ApplicantDashboard() {
     });
   };
 
+  // Resume URL Fix
+  const getResumeUrl = (resume) => {
+    if (!resume) return "";
+
+    // Cloudinary or other full URL
+    if (
+      resume.startsWith("http://") ||
+      resume.startsWith("https://")
+    ) {
+      return resume;
+    }
+
+    // Local backend resume path
+    const backendUrl = (
+      import.meta.env.VITE_API_URL ||
+      "http://localhost:5000/api"
+    ).replace(/\/api\/?$/, "");
+
+    return `${backendUrl}/${resume.replace(/^\/+/, "")}`;
+  };
+
   return (
     <div className="applicant-dashboard">
-
       <h1>Applicant Dashboard</h1>
 
       <div className="profile-card">
@@ -73,13 +95,14 @@ function ApplicantDashboard() {
         </div>
       ) : (
         <div className="application-container">
-
           {applications.map((app) => (
             <div
               className="application-card"
               key={app._id}
             >
-              <h3>{app.job?.title || "Job Title Unavailable"}</h3>
+              <h3>
+                {app.job?.title || "Job Title Unavailable"}
+              </h3>
 
               <p>
                 🏢 {app.job?.company || "Company Not Available"}
@@ -100,26 +123,32 @@ function ApplicantDashboard() {
               <p>
                 Status:{" "}
                 <span className={`status ${getStatusClass(app.status)}`}>
-                  {app.status}
+                  {app.status || "Applied"}
                 </span>
               </p>
 
-              {app.resume && (
-                <a
-                  href={`http://localhost:5000${app.resume}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  View Resume
-                </a>
-              )}
+              
+{app.resume ? (
+  <>
+    <a
+      href={getResumeUrl(app.resume)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="view-resume-btn"
+    >
+      📄 View Resume
+    </a>
+
+    <p>Resume Path: {app.resume}</p>
+  </>
+) : (
+  <p>Resume not available</p>
+)}
 
             </div>
           ))}
-
         </div>
       )}
-
     </div>
   );
 }

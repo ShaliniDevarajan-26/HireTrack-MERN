@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaMapMarkerAlt,
@@ -8,47 +9,35 @@ import {
 } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import API from "../services/api";
 import "./FeaturedJobs.css";
 
 function FeaturedJobs() {
+  const [jobs, setJobs] = useState([]);
   const [savedJobs, setSavedJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const jobs = [
-    {
-      title: "Frontend Developer",
-      company: "Google",
-      location: "Bangalore",
-      salary: "₹12 LPA",
-      type: "Full Time",
-      experience: "2+ Years",
-      logo: "🟦",
-    },
-    {
-      title: "UI/UX Designer",
-      company: "Zoho",
-      location: "Chennai",
-      salary: "₹8 LPA",
-      type: "Internship",
-      experience: "Freshers",
-      logo: "🟧",
-    },
-    {
-      title: "AI Engineer",
-      company: "Microsoft",
-      location: "Hyderabad",
-      salary: "₹18 LPA",
-      type: "Full Time",
-      experience: "3+ Years",
-      logo: "🟩",
-    },
-  ];
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const response = await API.get("/jobs");
+        setJobs(response.data.slice(0, 3));
+      } catch (error) {
+        toast.error("Unable to load featured jobs");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSaveJob = (index) => {
-    if (savedJobs.includes(index)) {
-      setSavedJobs(savedJobs.filter((id) => id !== index));
+    fetchJobs();
+  }, []);
+
+  const handleSaveJob = (jobId) => {
+    if (savedJobs.includes(jobId)) {
+      setSavedJobs(savedJobs.filter((id) => id !== jobId));
       toast.info("Job removed from Saved Jobs");
     } else {
-      setSavedJobs([...savedJobs, index]);
+      setSavedJobs([...savedJobs, jobId]);
       toast.success("Job saved successfully!");
     }
   };
@@ -57,42 +46,48 @@ function FeaturedJobs() {
     <section className="featured-jobs">
       <h2>Featured Jobs</h2>
 
-      <div className="job-container">
-        {jobs.map((job, index) => (
-          <div className="job-card" key={index}>
-            <div className="company-logo">{job.logo}</div>
+      {loading ? (
+        <p>Loading featured jobs...</p>
+      ) : jobs.length === 0 ? (
+        <p>No jobs available currently.</p>
+      ) : (
+        <div className="job-container">
+          {jobs.map((job) => (
+            <div className="job-card" key={job._id}>
+              <div className="company-logo">
+                {job.company?.charAt(0).toUpperCase() || "J"}
+              </div>
 
-            <FaBookmark
-              className={`bookmark ${
-                savedJobs.includes(index) ? "saved" : ""
-              }`}
-              onClick={() => handleSaveJob(index)}
-            />
+              <FaBookmark
+                className={`bookmark ${
+                  savedJobs.includes(job._id) ? "saved" : ""
+                }`}
+                onClick={() => handleSaveJob(job._id)}
+              />
 
-            <h3>{job.title}</h3>
+              <h3>{job.title}</h3>
 
-            <p>
-              <FaBuilding /> {job.company}
-            </p>
+              <p>
+                <FaBuilding /> {job.company}
+              </p>
 
-            <p>
-              <FaMapMarkerAlt /> {job.location}
-            </p>
+              <p>
+                <FaMapMarkerAlt /> {job.location}
+              </p>
 
-            <p>
-              <FaMoneyBill /> {job.salary}
-            </p>
+              <p>
+                <FaMoneyBill /> {job.salary || "Not specified"}
+              </p>
 
-            <p>⏰ {job.type}</p>
+              <p>⏰ {job.jobType || "Full-time"}</p>
 
-            <p>⭐ {job.experience}</p>
-
-            <Link to={`/apply/${index}`}>
-              <button>Apply Now</button>
-            </Link>
-          </div>
-        ))}
-      </div>
+              <Link to={`/apply/${job._id}`}>
+                <button>Apply Now</button>
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
 
       <ToastContainer position="top-right" autoClose={2000} />
     </section>
